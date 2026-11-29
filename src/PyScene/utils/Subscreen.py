@@ -2,9 +2,17 @@ import pygame
 
 from ..Math import Vector2D
 
+class Color:
+    def __init__(self, r:int=0, g:int=0, b:int=255):
+        self.r = r
+        self.g = g
+        self.b = b
+    @property
+    def color(self) -> list[int]:
+        return [self.r, self.g, self.b]
 
 class SubScreen:
-    def __init__(self, x, y, w, h, bgColor = None, displaySurface: pygame.Surface = None, parent=None):
+    def __init__(self, x, y, w, h, bgColor: Color = None, displaySurface: pygame.Surface = None, parent=None):
         self.pos = Vector2D(x, y)
         self.dim = Vector2D(w, h)
         self.color = bgColor
@@ -34,3 +42,4 @@ class SubScreen:
 
     def render(self, cam: Vector2D = Vector2D(0, 0)):
         self._screen.blit(self.screen, (self.pos - cam).to_int())
+
