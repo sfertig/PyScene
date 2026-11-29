@@ -36,5 +36,6 @@ __all__ = [
     "DynamicCollisionRect",
 
     "Assets",
-    "handle_collision"
+    "handle_collision",
+    "Color"
 ]
