@@ -12,7 +12,7 @@ class _game:
         pygame.init()
         pygame.font.init()
 
-    def init(self, width, height, title, bg="black", fps=60, fullscreen=False, _no_dir=False, _screenCam=True):
+    def init(self, width, height, title, bg="black", fps=60, fullscreen=False, _no_dir=False, _screenCam=True, veiwportSize:tuple[int, int]=None, veiwportScale:int=4):
         self.__on = True
         self.width = width
         self.height = height
@@ -30,12 +30,18 @@ class _game:
 
         #screen
         if _screenCam:
-            if not fullscreen: self.screen = pygame.display.set_mode((self.width, self.height))
-            else: self.screen = pygame.display.set_mode((width, height), pygame.SCALED | pygame.FULLSCREEN)
+            if not fullscreen: self.display = pygame.display.set_mode((self.width, self.height))
+            else: self.display = pygame.display.set_mode((width, height), pygame.SCALED | pygame.FULLSCREEN)
+            if veiwportSize is None: s = (width*veiwportScale, height*veiwportScale)
+            else: s = veiwportSize
+            self.screen = pygame.Surface(s)
+            self.ui_screen = pygame.Surface((self.width, self.height), pygame.SRCALPHA) #surface for rendering UI elements separately, with transparency for alpha channel
             pygame.display.set_caption(self.title)
             self.clock = pygame.time.Clock()
         else:
+            self.display = None
             self.screen = None
+            self.ui_screen = None
             self.cam = None
 
         Keys._add_net(self) #to accsess events
@@ -147,21 +153,27 @@ class _game:
 
     def clear_screen(self): self.screen.fill(self.bg)
 
-    def render(self, _clear=True, _render=True):
+    def render(self, _clear=True, _render=True, DisplayClear=False):
         if not self.__on: return
 
-        if _clear: self.screen.fill(self.bg)
+        if _clear: 
+            if DisplayClear: self.display.fill((0, 0, 0)) #sets display color to black
+            self.screen.fill(self.bg)
+            self.ui_screen.fill((0, 0, 0, 0)) #clear the UI surface with transparency
         #render call
         if self.active_scene is None: 
             for obj in self.render_queue: 
-                if obj.visible: obj.render(self.screen, self.cam.pos)
+                if obj.visible: obj.render(self.screen)
         #render scene
         else: 
             self.active_scene.render()
             self.active_scene._render()
         if self.show_collisions: self.__render_collisions()
         #update screen
-        if _render: pygame.display.flip()
+        if _render: 
+            self.display.blit(self.screen, (-self.cam.pos.x, -self.cam.pos.y))
+            self.display.blit(self.ui_screen, (0, 0)) #render the UI surface on top of the main screen
+            pygame.display.flip()
 
     def __render_collisions(self):
         for coll in self.collisions:
@@ -243,7 +255,7 @@ class Scene:
         if _length != len(self._render_queue): self.__update_render_queue()
         #render
         for obj in self._render_queue: 
-            if obj.visible: obj.render(Game.screen, Game.cam.pos)
+            if obj.visible: obj.render(Game.screen)
 
     def _queue_add(self, obj): self.queue_creation.append(obj)
     def _queue_remove(self, obj): self.queue_del.append(obj)

@@ -53,22 +53,16 @@ class Text(GameObj):
         self.pos = new_pos
         self._apply_alignment()
 
-    def render(self, screen, cam):
-        r = self.rect.copy()
-        if self.offset: r.topleft = (r.x - cam.x, r.y - cam.y)
-        screen.blit(self.surface, r)
+    def render(self, screen):
+        screen.blit(self.surface, self.rect)
         
-
-
 class Image(GameObj):
     def __init__(self, image, pos=Vector2D(0, 0), z_index=0, active=True, visible=True, offset=True, Global=False):
         super().__init__(pos, z_index, active, visible, Global)
         self.image = image
         self.offset = offset
 
-    def render(self, screen, cam):
-        p = self.pos.copy()
-        if self.offset: p -= cam
-        screen.blit(self.image, p.to_int())
+    def render(self, screen):
+        screen.blit(self.image, self.pos.to_int())
 
 
