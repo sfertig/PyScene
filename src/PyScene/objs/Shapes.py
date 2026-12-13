@@ -20,7 +20,7 @@ class Rect(GameObj):
     def render(self, screen, cam):
         r = self.rect.copy()
         if self.offset: r.topleft = (r.x - cam.x, r.y - cam.y)
-        pygame.draw.rect(screen, self.color, r, self.width)
+        pygame.draw.rect(screen, self.color.color, r, self.width)
 
 
 class Circle(GameObj):
@@ -34,7 +34,7 @@ class Circle(GameObj):
     def render(self, screen, cam):
         p = self.pos.copy()
         if self.offset: p -= cam
-        pygame.draw.circle(screen, self.color, p.to_int(), self.radius, self.width)
+        pygame.draw.circle(screen, self.color.color, p.to_int(), self.radius, self.width)
 
 class Line(GameObj):
     def __init__(self, x1:int, y1:int, x2:int, y2:int, color:Color, width:int=1, z_index:int=0, active:bool=True, visible:bool=True, offset:bool=True, Global:bool=False):
@@ -50,4 +50,4 @@ class Line(GameObj):
         if self.offset:
             s -= cam
             e -= cam
-        pygame.draw.line(screen, self.color, s.to_int(), e.to_int(), self.width)
+        pygame.draw.line(screen, self.color.color, s.to_int(), e.to_int(), self.width)
